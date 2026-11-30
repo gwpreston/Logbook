@@ -33,8 +33,10 @@ The bundled front-end libraries in `assets/vendor` are the versions
 fails until it is re-vendored with `npm run vendor` (Phase 54.13, K183,
 #598, #605). `composer audit --no-dev` runs in CI, and a locked production
 package with a published advisory fails it (K182, #606); `symfony/http-client`
-allows `^7.4 || ^8.0` so the fixed 7.4 line can be locked while the platform
-pin stays PHP 8.4.0 (#597).
+allows `^7.4 || ^8.0` so the fixed 7.4 line can be locked (#597). The
+platform pin and the `php` requirement are PHP 8.4.1, because the release of
+`symfony/mailer` that fixes CVE-2026-133751 and CVE-2026-133755 (8.1.12)
+needs it (decided 2026-11-30).
 The developer tooling committed under `.claude/` and `.impeccable/` (agent
 guides and the `impeccable` design skill) is not shipped: `.dockerignore`
 leaves it, `.playwright-mcp/` and `.DS_Store` files out of the image, so
@@ -77,7 +79,7 @@ and a notice for the screenshot library it bundles sit in
 
 | Concern | Choice | Why |
 |---|---|---|
-| Runtime | PHP 8.4 (8.5-clean) | Runs on any commodity PHP host; the user's target |
+| Runtime | PHP 8.4.1 or later (8.5-clean) | Runs on any commodity PHP host; the user's target |
 | Framework | Slim 4 (`^4.15`) + slim/psr7 | Micro-framework, PSR-standard, low overhead, easy to self-host |
 | DI | PHP-DI | Slim's recommended container |
 | DB access | Doctrine DBAL (not ORM) | Portable queries + schema across MySQL/Postgres without ORM weight |

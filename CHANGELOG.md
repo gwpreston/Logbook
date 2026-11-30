@@ -6,6 +6,18 @@ is called out explicitly.
 
 ## [Unreleased]
 
+### Security
+- `symfony/mailer` 8.1.12 and `symfony/http-client` 7.4.25 fix six published
+  advisories: STARTTLS bypass and reply injection in the mailer, and
+  credential and proxy leaks in the HTTP client.
+
+### Changed
+- **PHP 8.4.1 or later is now required** (8.4.0 is no longer supported): the
+  fixed `symfony/mailer` needs it. Docker images and current distributions
+  already ship a later 8.4 release.
+- Dependency updates: doctrine/dbal 4.6, twig 3.31, monolog 3.13 and other
+  minor and patch releases.
+
 ## [3.21.16] — 2026-11-19
 
 Phase 54.21: **The native Windows test run from the known-issues log**
