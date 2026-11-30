@@ -8,11 +8,14 @@ use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Types\BigIntType;
 use Doctrine\DBAL\Types\BooleanType;
+use Doctrine\DBAL\Types\DateImmutableType;
+use Doctrine\DBAL\Types\DateTimeImmutableType;
 use Doctrine\DBAL\Types\DateTimeType;
 use Doctrine\DBAL\Types\DateType;
 use Doctrine\DBAL\Types\DecimalType;
 use Doctrine\DBAL\Types\JsonType;
 use Doctrine\DBAL\Types\TextType;
+use Doctrine\DBAL\Types\Type;
 use Logbook\Kernel;
 use Logbook\Support\Config\DatabaseDriver;
 use Logbook\Tests\Support\AppTestCase;
@@ -465,7 +468,7 @@ final class MigrationsTest extends AppTestCase
     public function testMaintenanceColumnsKeepPrecisionAndUseCalendarDates(): void
     {
         $entries = $this->columnsOrSkip('maintenance_entries');
-        self::assertInstanceOf(DateType::class, $entries['performed_on']->getType());
+        self::assertCalendarDate($entries['performed_on']->getType());
         self::assertInstanceOf(DecimalType::class, $entries['cost']->getType());
         self::assertSame(14, $entries['cost']->getPrecision());
         self::assertSame(3, $entries['cost']->getScale());
@@ -481,7 +484,7 @@ final class MigrationsTest extends AppTestCase
 
         $schedules = $this->columns('maintenance_schedules');
         foreach (['baseline_done_on', 'last_done_on', 'next_due_on'] as $date) {
-            self::assertInstanceOf(DateType::class, $schedules[$date]->getType(), $date);
+            self::assertCalendarDate($schedules[$date]->getType(), $date);
             self::assertFalse($schedules[$date]->getNotnull(), $date);
         }
         foreach (['interval_km', 'baseline_done_km', 'last_done_km', 'next_due_km'] as $km) {
@@ -496,8 +499,8 @@ final class MigrationsTest extends AppTestCase
     public function testComplianceAndAttachmentColumns(): void
     {
         $documents = $this->columnsOrSkip('compliance_documents');
-        self::assertInstanceOf(DateType::class, $documents['start_on']->getType());
-        self::assertInstanceOf(DateType::class, $documents['expiry_on']->getType());
+        self::assertCalendarDate($documents['start_on']->getType());
+        self::assertCalendarDate($documents['expiry_on']->getType());
         self::assertInstanceOf(DecimalType::class, $documents['cost']->getType());
         self::assertSame(3, $documents['cost']->getScale());
         foreach (['vehicle_id', 'type', 'cost', 'created_at', 'updated_at'] as $required) {
@@ -511,7 +514,7 @@ final class MigrationsTest extends AppTestCase
 
         $attachments = $this->columns('attachments');
         self::assertInstanceOf(BigIntType::class, $attachments['size']->getType());
-        self::assertInstanceOf(DateTimeType::class, $attachments['uploaded_at']->getType());
+        self::assertInstant($attachments['uploaded_at']->getType());
         foreach (['vehicle_id', 'owner_type', 'owner_id', 'filename', 'mime', 'size', 'stored_path', 'uploaded_at'] as $name) {
             self::assertTrue($attachments[$name]->getNotnull(), sprintf('attachments.%s must be NOT NULL', $name));
         }
@@ -521,13 +524,13 @@ final class MigrationsTest extends AppTestCase
     {
         $reminders = $this->columnsOrSkip('reminders');
 
-        self::assertInstanceOf(DateType::class, $reminders['due_on']->getType());
+        self::assertCalendarDate($reminders['due_on']->getType());
         self::assertFalse($reminders['due_on']->getNotnull(), 'a distance-only schedule may have no date');
         self::assertInstanceOf(DecimalType::class, $reminders['due_km']->getType());
         self::assertSame(3, $reminders['due_km']->getScale());
         self::assertInstanceOf(JsonType::class, $reminders['channels_notified']->getType());
         foreach (['last_notified_at', 'closed_at', 'created_at', 'updated_at'] as $instant) {
-            self::assertInstanceOf(DateTimeType::class, $reminders[$instant]->getType(), $instant);
+            self::assertInstant($reminders[$instant]->getType(), $instant);
         }
         foreach (['vehicle_id', 'source', 'title', 'lead_time_days', 'status', 'created_at', 'updated_at'] as $required) {
             self::assertTrue($reminders[$required]->getNotnull(), sprintf('reminders.%s must be NOT NULL', $required));
@@ -542,7 +545,7 @@ final class MigrationsTest extends AppTestCase
     {
         $expenses = $this->columnsOrSkip('expense_entries');
 
-        self::assertInstanceOf(DateType::class, $expenses['spent_on']->getType(), 'a calendar date');
+        self::assertCalendarDate($expenses['spent_on']->getType(), 'a calendar date');
         self::assertInstanceOf(DecimalType::class, $expenses['amount']->getType());
         self::assertSame(14, $expenses['amount']->getPrecision());
         self::assertSame(3, $expenses['amount']->getScale());
@@ -550,7 +553,7 @@ final class MigrationsTest extends AppTestCase
             self::assertTrue($expenses[$required]->getNotnull(), sprintf('expense_entries.%s must be NOT NULL', $required));
         }
         self::assertFalse($expenses['note']->getNotnull());
-        self::assertInstanceOf(DateTimeType::class, $expenses['created_at']->getType());
+        self::assertInstant($expenses['created_at']->getType());
     }
 
     public function testUserAndSharingColumns(): void
@@ -558,7 +561,7 @@ final class MigrationsTest extends AppTestCase
         $users = $this->columnsOrSkip('users');
         self::assertInstanceOf(BooleanType::class, $users['is_admin']->getType());
         self::assertTrue($users['is_admin']->getNotnull());
-        self::assertInstanceOf(DateTimeType::class, $users['disabled_at']->getType());
+        self::assertInstant($users['disabled_at']->getType());
         self::assertFalse($users['disabled_at']->getNotnull());
 
         $shares = $this->columnsOrSkip('vehicle_shares');
@@ -571,7 +574,7 @@ final class MigrationsTest extends AppTestCase
 
         $invitations = $this->columnsOrSkip('invitations');
         foreach (['expires_at', 'used_at', 'revoked_at', 'created_at'] as $instant) {
-            self::assertInstanceOf(DateTimeType::class, $invitations[$instant]->getType(), $instant);
+            self::assertInstant($invitations[$instant]->getType(), $instant);
         }
         self::assertFalse($invitations['user_id']->getNotnull(), 'an invite is for nobody yet');
 
@@ -618,7 +621,7 @@ final class MigrationsTest extends AppTestCase
         }
         self::assertInstanceOf(BooleanType::class, $columns['is_partial']->getType());
         self::assertInstanceOf(BooleanType::class, $columns['is_missed_previous']->getType());
-        self::assertInstanceOf(DateTimeType::class, $columns['filled_at']->getType());
+        self::assertInstant($columns['filled_at']->getType());
 
         $required = ['vehicle_id', 'filled_at', 'odometer_km', 'fuel', 'volume', 'price_per_unit', 'total_cost'];
         foreach ([...$required, 'is_partial', 'is_missed_previous', 'created_at', 'updated_at'] as $name) {
@@ -636,7 +639,7 @@ final class MigrationsTest extends AppTestCase
 
         self::assertInstanceOf(DecimalType::class, $columns['reading_km']->getType());
         self::assertSame(3, $columns['reading_km']->getScale());
-        self::assertInstanceOf(DateTimeType::class, $columns['recorded_at']->getType());
+        self::assertInstant($columns['recorded_at']->getType());
         foreach (['vehicle_id', 'reading_km', 'recorded_at', 'source', 'created_at', 'updated_at'] as $name) {
             self::assertTrue($columns[$name]->getNotnull(), sprintf('odometer_readings.%s must be NOT NULL', $name));
         }
@@ -648,8 +651,8 @@ final class MigrationsTest extends AppTestCase
     {
         $columns = $this->columnsOrSkip('settings');
 
-        self::assertInstanceOf(DateTimeType::class, $columns['created_at']->getType());
-        self::assertInstanceOf(DateTimeType::class, $columns['updated_at']->getType());
+        self::assertInstant($columns['created_at']->getType());
+        self::assertInstant($columns['updated_at']->getType());
         self::assertInstanceOf(JsonType::class, $columns['value']->getType());
 
         foreach (['scope', 'owner_id', 'name', 'created_at', 'updated_at'] as $required) {
@@ -669,12 +672,12 @@ final class MigrationsTest extends AppTestCase
         // Phase 23.1: a user created through single sign-on has no password.
         self::assertFalse($users['password_hash']->getNotnull(), 'users.password_hash is nullable');
         self::assertSame(255, $users['password_hash']->getLength(), 'and keeps its length');
-        self::assertInstanceOf(DateTimeType::class, $users['created_at']->getType());
+        self::assertInstant($users['created_at']->getType());
 
         $sessions = $this->columns('sessions');
         self::assertInstanceOf(TextType::class, $sessions['data']->getType());
         self::assertFalse($sessions['user_id']->getNotnull());
-        self::assertInstanceOf(DateTimeType::class, $sessions['last_activity_at']->getType());
+        self::assertInstant($sessions['last_activity_at']->getType());
     }
 
     public function testVehicleMoneyIsDecimalAndDatesAreCalendarDates(): void
@@ -689,13 +692,13 @@ final class MigrationsTest extends AppTestCase
         }
         self::assertInstanceOf(DecimalType::class, $columns['capacity']->getType());
         self::assertSame(3, $columns['capacity']->getScale());
-        self::assertInstanceOf(DateType::class, $columns['purchase_date']->getType());
-        self::assertInstanceOf(DateType::class, $columns['sale_date']->getType());
-        self::assertInstanceOf(DateTimeType::class, $columns['archived_at']->getType());
+        self::assertCalendarDate($columns['purchase_date']->getType());
+        self::assertCalendarDate($columns['sale_date']->getType());
+        self::assertInstant($columns['archived_at']->getType());
         self::assertFalse($columns['default_grade']->getNotnull());
-        self::assertInstanceOf(DateType::class, $columns['first_registered_on']->getType(), 'a calendar date, not an instant');
+        self::assertCalendarDate($columns['first_registered_on']->getType(), 'a calendar date, not an instant');
         self::assertFalse($columns['first_registered_on']->getNotnull());
-        self::assertInstanceOf(DateType::class, $columns['first_inspection_due_on']->getType(), 'a calendar date too');
+        self::assertCalendarDate($columns['first_inspection_due_on']->getType(), 'a calendar date too');
         self::assertFalse($columns['first_inspection_due_on']->getNotnull());
         self::assertSame(100, $columns['variant']->getLength());
         self::assertFalse($columns['variant']->getNotnull());
@@ -731,5 +734,25 @@ final class MigrationsTest extends AppTestCase
         }
 
         return $columns;
+    }
+
+    /**
+     * The column is a calendar date (no time, no zone). DBAL 4.6 introspects
+     * a DATE column as DateImmutableType where 4.5 said DateType; both mean
+     * the same stored type, so either passes.
+     */
+    private static function assertCalendarDate(Type $type, string $message = ''): void
+    {
+        self::assertContains($type::class, [DateType::class, DateImmutableType::class], $message);
+    }
+
+    /**
+     * The column is a UTC instant without a stored zone (spec §6: timestamps
+     * in UTC). Accepts DateTimeType or, from DBAL 4.6, DateTimeImmutableType;
+     * a zone-carrying type still fails.
+     */
+    private static function assertInstant(Type $type, string $message = ''): void
+    {
+        self::assertContains($type::class, [DateTimeType::class, DateTimeImmutableType::class], $message);
     }
 }
