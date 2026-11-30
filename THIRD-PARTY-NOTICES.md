@@ -24,21 +24,21 @@ Production dependencies only; development tools are not shipped.
 | cakephp/datasource | 5.4.2 | MIT | https://cakephp.org |
 | cakephp/event | 5.4.2 | MIT | https://cakephp.org |
 | cakephp/utility | 5.4.2 | MIT | https://cakephp.org |
-| doctrine/dbal | 4.5.1 | MIT | https://www.doctrine-project.org/projects/dbal.html |
+| doctrine/dbal | 4.6.0 | MIT | https://www.doctrine-project.org/projects/dbal.html |
 | doctrine/deprecations | 1.2.0 | MIT | https://www.doctrine-project.org/ |
-| doctrine/lexer | 3.0.2 | MIT | https://www.doctrine-project.org/projects/lexer.html |
-| egulias/email-validator | 4.0.4 | MIT | https://github.com/egulias/EmailValidator |
+| doctrine/lexer | 3.0.3 | MIT | https://www.doctrine-project.org/projects/lexer.html |
+| egulias/email-validator | 4.0.5 | MIT | https://github.com/egulias/EmailValidator |
 | fig/http-message-util | 1.1.5 | MIT | https://github.com/php-fig/http-message-util |
-| firebase/php-jwt | v7.2.1 | BSD-3-Clause | https://github.com/googleapis/php-jwt |
+| firebase/php-jwt | v7.2.2 | BSD-3-Clause | https://github.com/googleapis/php-jwt |
 | laravel/serializable-closure | v2.1.0 | MIT | https://github.com/laravel/serializable-closure |
 | league/container | 5.2.0 | MIT | https://github.com/thephpleague/container |
-| monolog/monolog | 3.12.1 | MIT | https://github.com/Seldaek/monolog |
+| monolog/monolog | 3.13.0 | MIT | https://github.com/Seldaek/monolog |
 | nikic/fast-route | 1.3.1 | BSD-3-Clause | https://github.com/nikic/FastRoute |
-| paragonie/constant_time_encoding | v3.1.4 | MIT | https://github.com/paragonie/constant_time_encoding |
+| paragonie/constant_time_encoding | v3.1.5 | MIT | https://github.com/paragonie/constant_time_encoding |
 | paragonie/random_compat | v9.99.100 | MIT | https://github.com/paragonie/random_compat |
 | php-di/invoker | 2.3.7 | MIT | https://github.com/PHP-DI/Invoker |
 | php-di/php-di | 7.1.1 | MIT | https://php-di.org/ |
-| phpseclib/phpseclib | 3.0.58 | MIT | http://phpseclib.sourceforge.net |
+| phpseclib/phpseclib | 3.0.59 | MIT | http://phpseclib.sourceforge.net |
 | psr/cache | 3.0.0 | MIT | https://github.com/php-fig/cache |
 | psr/clock | 1.0.0 | MIT | https://github.com/php-fig/clock |
 | psr/container | 2.0.2 | MIT | https://github.com/php-fig/container |
@@ -52,20 +52,20 @@ Production dependencies only; development tools are not shipped.
 | ralouphie/getallheaders | 3.0.3 | MIT | https://github.com/ralouphie/getallheaders |
 | robmorgan/phinx | 0.16.12 | MIT | https://phinx.org |
 | slim/csrf | 1.5.1 | MIT | https://www.slimframework.com |
-| slim/psr7 | 1.8.0 | MIT | https://www.slimframework.com |
+| slim/psr7 | 1.8.1 | MIT | https://www.slimframework.com |
 | slim/slim | 4.15.3 | MIT | https://www.slimframework.com |
 | smalot/pdfparser | v2.13.1 | LGPL-3.0 | https://www.pdfparser.org |
 | symfony/config | v7.4.23 | MIT | https://symfony.com |
 | symfony/console | v8.0.15 | MIT | https://symfony.com |
 | symfony/deprecation-contracts | v3.8.1 | MIT | https://symfony.com |
 | symfony/dotenv | v8.0.15 | MIT | https://symfony.com |
-| symfony/event-dispatcher | v8.0.15 | MIT | https://symfony.com |
-| symfony/event-dispatcher-contracts | v3.7.1 | MIT | https://symfony.com |
+| symfony/event-dispatcher | v8.2.0 | MIT | https://symfony.com |
+| symfony/event-dispatcher-contracts | v3.8.1 | MIT | https://symfony.com |
 | symfony/filesystem | v7.4.23 | MIT | https://symfony.com |
-| symfony/http-client | v7.4.23 | MIT | https://symfony.com |
+| symfony/http-client | v7.4.25 | MIT | https://symfony.com |
 | symfony/http-client-contracts | v3.8.1 | MIT | https://symfony.com |
-| symfony/mailer | v8.0.15 | MIT | https://symfony.com |
-| symfony/mime | v7.4.22 | MIT | https://symfony.com |
+| symfony/mailer | v8.1.12 | MIT | https://symfony.com |
+| symfony/mime | v7.4.24 | MIT | https://symfony.com |
 | symfony/polyfill-ctype | v1.37.0 | MIT | https://symfony.com |
 | symfony/polyfill-intl-grapheme | v1.41.0 | MIT | https://symfony.com |
 | symfony/polyfill-intl-idn | v1.43.0 | MIT | https://symfony.com |
@@ -75,7 +75,7 @@ Production dependencies only; development tools are not shipped.
 | symfony/string | v8.0.15 | MIT | https://symfony.com |
 | symfony/translation | v8.0.14 | MIT | https://symfony.com |
 | symfony/translation-contracts | v3.7.1 | MIT | https://symfony.com |
-| twig/twig | v3.30.0 | BSD-3-Clause | https://twig.symfony.com |
+| twig/twig | v3.31.1 | BSD-3-Clause | https://twig.symfony.com |
 
 `smalot/pdfparser` (LGPL-3.0) is used unmodified, installed by Composer
 as a separate library; you may replace it with a compatible version.

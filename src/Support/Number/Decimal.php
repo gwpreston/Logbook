@@ -321,7 +321,9 @@ final class Decimal
         if ($exponent > 18) {
             return $value === 0 ? 0 : null;
         }
-        $factor = 10 ** $exponent;
+        // The exponent is 0..18 here, so 10^exponent always fits in an int;
+        // the cast only tells static analysis that `**` didn't give a float.
+        $factor = (int) (10 ** $exponent);
 
         return abs($value) > intdiv(PHP_INT_MAX, $factor) ? null : $value * $factor;
     }
